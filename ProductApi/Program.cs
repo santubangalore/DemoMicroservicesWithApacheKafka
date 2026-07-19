@@ -1,4 +1,7 @@
 
+using Confluent.Kafka;
+using ProductApi.ProductServices;
+
 namespace ProductApi
 {
     public class Program
@@ -13,6 +16,15 @@ namespace ProductApi
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddSingleton<IProductService, ProductService>();
+
+            var producerConfig = new ProducerConfig
+            {
+                BootstrapServers = "localhost:9092"
+            };
+
+            builder.Services.AddSingleton<IProducer<Null, string>>
+                (new ProducerBuilder<Null, string>(producerConfig).Build());
 
             var app = builder.Build();
 
