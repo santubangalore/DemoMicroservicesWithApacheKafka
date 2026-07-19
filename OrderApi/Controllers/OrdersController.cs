@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using OrderApi.OrderServices;
+using SharedCommonLibrary;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -6,38 +8,34 @@ namespace OrderApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class OrdersController : ControllerBase
+    public class OrdersController(IOrderService orderService) : ControllerBase
     {
-        // GET: api/<OrdersController>
-        [HttpGet]
-        public IEnumerable<string> Get()
+        [HttpGet("start-consuming-service")]
+        public async Task<IActionResult> StartService()
         {
-            return new string[] { "value1", "value2" };
+            orderService.StartConsumingService();
+            return Ok("Started consuming service");
         }
 
-        // GET api/<OrdersController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
+        [HttpGet("get-products")]
+        public async Task<IActionResult> GetProducts()
         {
-            return "value";
+            var product=await orderService.GetProducts();
+            return product==null?NotFound(): Ok(product);
         }
 
-        // POST api/<OrdersController>
-        [HttpPost]
-        public void Post([FromBody] string value)
+        [HttpPost("add-order")]
+        public async Task<IActionResult> AddOrder(Order order)
         {
+            orderService.AddOrder(order);
+            return Ok("Order added successfully");
         }
 
-        // PUT api/<OrdersController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
+        [HttpGet("get-order-summary")]
+        public async Task<IActionResult> GetOrderSummary()
         {
-        }
-
-        // DELETE api/<OrdersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+            var orderSummary = orderService.GetOrderSummary();
+            return orderSummary==null?NotFound(): Ok(orderSummary);
         }
     }
 }

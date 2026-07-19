@@ -9,7 +9,7 @@ namespace OrderApi.OrderServices
     {
         Task StartConsumingService();
         void AddOrder(Order order);
-        List<Product> GetProducts();
+        Task<List<Product>> GetProducts();
         List<OrderSummary> GetOrderSummary();
     }
 
@@ -64,16 +64,18 @@ namespace OrderApi.OrderServices
                 Console.WriteLine($"Id: {product.Id}, Name: {product.Name}, Price: {product.Price}");
             }
         }
+        
         public void AddOrder(Order order)
         {
             Orders.Add(order);
         }
 
-        public List<Product> GetProducts()
+        public async Task<List<Product>> GetProducts()
         {
-            return Products;
+            return await Task.FromResult(this.Products);
         }
 
+       
         public List<OrderSummary> GetOrderSummary()
         {
             var orderSummaries = from order in Orders
